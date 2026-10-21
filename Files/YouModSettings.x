@@ -133,6 +133,7 @@ typedef NS_ENUM(NSInteger, YMVisibilityOperator) {
 @property (nonatomic, strong) NSString *subtitle;
 @property (nonatomic, strong) NSString *key;
 @property (nonatomic, strong) NSArray<NSString *> *pickerOptions;
+@property (nonatomic, strong) NSArray<NSNumber *> *pickerValues;
 @property (nonatomic, assign) NSInteger pickerDefault;
 @property (nonatomic, copy) void (^action)(UIViewController *vc);
 @property (nonatomic, strong) NSArray<NSNumber *> *segmentIcons;
@@ -1068,6 +1069,10 @@ static const void *kYMCachedDisplayedItemsKey = &kYMCachedDisplayedItemsKey;
         ? item.pickerDefault : 0;
     id storedValue = [[NSUserDefaults standardUserDefaults] objectForKey:item.key];
     NSInteger currentValue = storedValue ? [storedValue integerValue] : safeDefault;
+    if (item.pickerValues) {
+        NSUInteger index = [item.pickerValues indexOfObject:@(currentValue)];
+        currentValue = index == NSNotFound ? 0 : (NSInteger)index;
+    }
     NSString *currentTitle = (currentValue >= 0 && currentValue < (NSInteger)item.pickerOptions.count)
         ? item.pickerOptions[currentValue]
         : item.pickerOptions[safeDefault];
@@ -1097,8 +1102,9 @@ static const void *kYMCachedDisplayedItemsKey = &kYMCachedDisplayedItemsKey;
     for (NSInteger i = 0; i < (NSInteger)item.pickerOptions.count; i++) {
         NSString *optionTitle = item.pickerOptions[i];
         NSString *itemKey = item.key;
+        NSInteger optionValue = item.pickerValues ? item.pickerValues[i].integerValue : i;
         UIAction *action = [UIAction actionWithTitle:optionTitle image:nil identifier:nil handler:^(__kindof UIAction *a) {
-            [[NSUserDefaults standardUserDefaults] setInteger:i forKey:itemKey];
+            [[NSUserDefaults standardUserDefaults] setInteger:optionValue forKey:itemKey];
             if (weakButton) {
                 [weakSelf updatePickerButton:weakButton item:item];
             }
@@ -1350,7 +1356,12 @@ YMSettingsItem *YMSlider(NSString *title, NSString *subtitle, NSString *key, flo
 }
 
 YMSettingsItem *YMPicker(NSString *title, NSString *subtitle, NSString *key, NSArray<NSString *> *options, NSInteger defaultValue) {
-    return [YMSettingsItem pickerWithTitle:title subtitle:subtitle key:key options:options defaultValue:defaultValue];
+    YMSettingsItem *item = [YMSettingsItem pickerWithTitle:title subtitle:subtitle key:key options:options defaultValue:defaultValue];
+    if ([key isEqualToString:LeftSideGesture] || [key isEqualToString:RightSideGesture]) {
+        // Preserve the stored speed action (3); legacy volume (2) displays as None.
+        item.pickerValues = @[@0, @1, @3];
+    }
+    return item;
 }
 
 YMSettingsItem *YMAction(NSString *title, NSString *subtitle, void (^action)(UIViewController *vc)) {

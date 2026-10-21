@@ -122,56 +122,58 @@ static BOOL isFullscreenEnabled = NO;
 
 extern void YouModConfigureDownloadButton(_ASDisplayView *view);
 
+// Resolve identifiers before reading preferences. Most display views are unrelated
+// to Shorts controls, so they should leave the window hook without extra work.
+static NSString *YouModShortsFilterKey(NSString *identifier) {
+    static NSDictionary<NSString *, NSString *> *keys;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        keys = @{
+            @"id.reel_like_button": RemoveShortsLikeButton,
+            @"id.reel_like_toggled_button": RemoveShortsLikeButton,
+            @"id.reel_comment_button": RemoveShortsCommentButton,
+            @"id.reel_share_button": RemoveShortsShareButton,
+            @"id.reel_remix_button": RemoveShortsRemixButton,
+            @"id.reel_pivot_button": RemoveShortsSoundMetadataButton,
+            @"id.ui.shorts_paused_state.subscriptions_button": RemoveShortsPausedSubButton,
+            @"id.ui.shorts_paused_state.live_button": RemoveShortsPausedLiveButton,
+            @"id.ui.shorts_paused_state.lens_button": RemoveShortsPausedLensButton,
+            @"id.ui.shorts_paused_state.trends_button": RemoveShortsPausedTrendsButton,
+            @"product_sticker.main_target": HideShortsProducts,
+            @"product_sticker.secondary_target": HideShortsProducts,
+            @"id.elements.components.suggested_action": HideShortsRecbar,
+            @"eml.reel_sponsor_button": RemoveChannelSponsorAll,
+            @"eml.shorts-disclosures": RemoveShortsDisclosure
+        };
+    });
+    return keys[identifier];
+}
+
 static void YouModFilterShortsButtons(_ASDisplayView *self, NSString *iden) {
-    NSDictionary *buttonsList = @{
-        @"id.reel_like_button": @(IS_ENABLED(RemoveShortsLikeButton)),
-        @"id.reel_like_toggled_button": @(IS_ENABLED(RemoveShortsLikeButton)),
-        @"id.reel_comment_button": @(IS_ENABLED(RemoveShortsCommentButton)),
-        @"id.reel_share_button": @(IS_ENABLED(RemoveShortsShareButton)),
-        @"id.reel_remix_button" : @(IS_ENABLED(RemoveShortsRemixButton)),
-        @"id.reel_pivot_button": @(IS_ENABLED(RemoveShortsSoundMetadataButton))
-    };
-    for (NSString *button in buttonsList) {
-        if ([iden isEqualToString:button] && [buttonsList[button] boolValue]) {
-            _ASDisplayView *mainView = (_ASDisplayView *)self.superview;
-            ASDisplayNode *node = mainView.keepalive_node;
-            for (_ASDisplayView *view in node.yogaChildren) {
-                if ([[view description] containsString:button]) {
-                    [node removeYogaChild:view];
-                    [self removeFromSuperview];
-                    break;
-                }
-            }
+    _ASDisplayView *mainView = (_ASDisplayView *)self.superview;
+    ASDisplayNode *node = mainView.keepalive_node;
+    for (_ASDisplayView *view in node.yogaChildren) {
+        if ([[view description] containsString:iden]) {
+            [node removeYogaChild:view];
+            [self removeFromSuperview];
             break;
         }
     }
 }
 
 static void YouModFilterShortsPausedHeader(_ASDisplayView *self, NSString *iden) {
-    NSDictionary *buttonsList = @{
-        @"id.ui.shorts_paused_state.subscriptions_button": @(IS_ENABLED(RemoveShortsPausedSubButton)),
-        @"id.ui.shorts_paused_state.live_button": @(IS_ENABLED(RemoveShortsPausedLiveButton)),
-        @"id.ui.shorts_paused_state.lens_button": @(IS_ENABLED(RemoveShortsPausedLensButton)),
-        @"id.ui.shorts_paused_state.trends_button" : @(IS_ENABLED(RemoveShortsPausedTrendsButton))
-    };
-    for (NSString *button in buttonsList) {
-        if ([iden isEqualToString:button] && [buttonsList[button] boolValue]) {
-            ASScrollView *mainView = (ASScrollView *)self.superview;
-            ASDisplayNode *node = mainView.scrollNode;
-            for (_ASDisplayView *view in node.yogaChildren) {
-                if ([[view description] containsString:button]) {
-                    [node removeYogaChild:view];
-                    [self removeFromSuperview];
-                    break;
-                }
-            }
+    ASScrollView *mainView = (ASScrollView *)self.superview;
+    ASDisplayNode *node = mainView.scrollNode;
+    for (_ASDisplayView *view in node.yogaChildren) {
+        if ([[view description] containsString:iden]) {
+            [node removeYogaChild:view];
+            [self removeFromSuperview];
             break;
         }
     }
 }
 
 static void YouModFilterShortsDisclosure(_ASDisplayView *self, NSString *iden) {
-    if (![self.accessibilityIdentifier isEqualToString:@"eml.shorts-disclosures"] || !IS_ENABLED(RemoveShortsDisclosure)) return;
     _ASDisplayView *dpView = (_ASDisplayView *)self.superview;
     ASDisplayNode *node = dpView.keepalive_node;
     _ASDisplayView *maindpView = (_ASDisplayView *)dpView.superview;
@@ -184,26 +186,28 @@ static void YouModFilterShortsDisclosure(_ASDisplayView *self, NSString *iden) {
 %hook _ASDisplayView
 - (void)didMoveToWindow {
     %orig;
-    YouModConfigureDownloadButton(self);
+    // didMoveToWindow also runs on removal; avoid filtering the departing tree.
+    if (!self.window) return;
     NSString *iden = self.accessibilityIdentifier;
     if (!iden || iden.length == 0) return;
-    NSDictionary *elements = @{
-        @"product_sticker.main_target": @(IS_ENABLED(HideShortsProducts)),
-        @"product_sticker.secondary_target": @(IS_ENABLED(HideShortsProducts)),
-        @"id.elements.components.suggested_action": @(IS_ENABLED(HideShortsRecbar))
-    };
-    if ([elements[iden] boolValue]) {
+    if ([iden isEqualToString:@"id.ui.add_to.offline.button"]) {
+        YouModConfigureDownloadButton(self);
+        return;
+    }
+    NSString *key = YouModShortsFilterKey(iden);
+    if (!key || !IS_ENABLED(key)) return;
+
+    if ([iden hasPrefix:@"product_sticker."] || [iden isEqualToString:@"id.elements.components.suggested_action"]) {
         [self removeFromSuperview];
-        return;
-    }
-    if ([iden isEqualToString:@"eml.reel_sponsor_button"] && IS_ENABLED(RemoveChannelSponsorAll)) {
+    } else if ([iden isEqualToString:@"eml.reel_sponsor_button"]) {
         [self.superview removeFromSuperview];
-        return;
+    } else if ([iden isEqualToString:@"eml.shorts-disclosures"]) {
+        YouModFilterShortsDisclosure(self, iden);
+    } else if ([iden hasPrefix:@"id.ui.shorts_paused_state."]) {
+        YouModFilterShortsPausedHeader(self, iden);
+    } else {
+        YouModFilterShortsButtons(self, iden);
     }
-    
-    YouModFilterShortsButtons(self, iden);
-    YouModFilterShortsPausedHeader(self, iden);
-    YouModFilterShortsDisclosure(self, iden);
 }
 %end
 
@@ -265,7 +269,7 @@ static void YouModFilterShortsDisclosure(_ASDisplayView *self, NSString *iden) {
     %orig;
     self.playbackOverlay.alpha = !isFullscreenEnabled;
     if (!IS_ENABLED(ShortsOnly)) return;
-    if (isShortsOnlyOn) {
+    if (isShortsOnlyOn && !self.YouModExitShortsOnlyGesture) {
         self.YouModExitShortsOnlyGesture = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(YouModTurnOffShortsOnly:)];
         self.YouModExitShortsOnlyGesture.numberOfTouchesRequired = 2;
         self.YouModExitShortsOnlyGesture.minimumPressDuration = 0.5;

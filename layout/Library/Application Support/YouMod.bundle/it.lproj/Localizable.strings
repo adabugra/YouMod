@@ -257,7 +257,7 @@
 "DISABLES_ENGAGE_PANEL" = "Disattiva pannello di interazione a schermo intero";
 "DISABLES_ENGAGE_PANEL_DESC" = "Impedisce la visualizzazione del pannello di interazione a schermo intero.";
 "GESTURES" = "Attiva controlli tramite gesti";
-"GESTURES_DESC" = "Scorri verso l'alto o verso il basso sui bordi sinistro/destro dello schermo del video per regolare luminosità, volume o velocità di riproduzione.";
+"GESTURES_DESC" = "Scorri verso l'alto o verso il basso sui bordi sinistro/destro dello schermo del video per regolare luminosità o velocità di riproduzione.";
 "GESTURE_AREA" = "Area di attivazione dei gesti";
 "GESTURE_AREA_DESC" = "Regola l'area dei bordi in cui i gesti sono attivi. (Impostando il 50%, lo schermo viene diviso a metà senza alcuna zona morta al centro.)";
 "LEFT_SIDE_GESTURE" = "Gesto sul lato sinistro";
@@ -267,7 +267,7 @@
 "GESTURE_SPEED" = "Velocità di riproduzione";
 "GESTURE_NONE" = "Nessuno";
 "GESTURE_HUD" = "Mostra HUD dei gesti";
-"GESTURE_HUD_DESC" = "Mostra a schermo la percentuale (%) corrente durante la regolazione di luminosità, volume o velocità di riproduzione.";
+"GESTURE_HUD_DESC" = "Mostra a schermo la percentuale (%) corrente durante la regolazione di luminosità o velocità di riproduzione.";
 "GESTURE_HUD_SIZE" = "Dimensione HUD dei gesti";
 "GESTURE_HUD_SIZE_DESC" = "Regola la dimensione del testo e delle icone dell'HUD dei gesti.";
 "SMALL" = "Piccola (-1)";

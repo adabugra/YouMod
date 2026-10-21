@@ -257,7 +257,7 @@
 "DISABLES_ENGAGE_PANEL" = "Désactiver le panneau d'engagement en plein écran";
 "DISABLES_ENGAGE_PANEL_DESC" = "Empêche l'affichage du panneau d'engagement (commentaires, etc.) en plein écran.";
 "GESTURES" = "Activer le contrôle par gestes";
-"GESTURES_DESC" = "Faites glisser vers le haut ou vers le bas sur les bords gauche/droit de l'écran pour régler la luminosité, le volume ou la vitesse de lecture.";
+"GESTURES_DESC" = "Faites glisser vers le haut ou vers le bas sur les bords gauche/droit de l'écran pour régler la luminosité ou la vitesse de lecture.";
 "GESTURE_AREA" = "Zone d'activation des gestes";
 "GESTURE_AREA_DESC" = "Ajuste la zone sur les bords où les gestes sont actifs. (Un réglage à 50 % sépare l'écran en deux parts égales sans zone morte au milieu.)";
 "LEFT_SIDE_GESTURE" = "Geste de glissement côté gauche";
@@ -267,7 +267,7 @@
 "GESTURE_SPEED" = "Vitesse de lecture";
 "GESTURE_NONE" = "Aucun";
 "GESTURE_HUD" = "Afficher l'indicateur visuel de geste";
-"GESTURE_HUD_DESC" = "Affiche le pourcentage actuel (%) à l'écran lors du réglage de la luminosité, du volume ou de la vitesse.";
+"GESTURE_HUD_DESC" = "Affiche le pourcentage actuel (%) à l'écran lors du réglage de la luminosité ou de la vitesse.";
 "GESTURE_HUD_SIZE" = "Taille de l'indicateur visuel";
 "GESTURE_HUD_SIZE_DESC" = "Ajuste la taille du texte et de l'icône de l'indicateur de geste.";
 "SMALL" = "Petit (-1)";

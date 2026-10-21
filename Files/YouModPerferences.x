@@ -131,7 +131,7 @@
         [defaults setBool:YES forKey:DisableHints];
         [defaults setInteger:1 forKey:GestureActivationArea];
         [defaults setInteger:1 forKey:LeftSideGesture];
-        [defaults setInteger:2 forKey:RightSideGesture];
+        [defaults setInteger:0 forKey:RightSideGesture];
         [defaults setInteger:1 forKey:GestureHUDSize];
         [defaults setInteger:1 forKey:YTLogoIndex];
         [defaults setInteger:2 forKey:DownloadMethod];

@@ -257,7 +257,7 @@
 "DISABLES_ENGAGE_PANEL" = "Disables engagement panel in fullscreen";
 "DISABLES_ENGAGE_PANEL_DESC" = "Prevent engagement panel showing in fullscreen.";
 "GESTURES" = "Enable gestures controls";
-"GESTURES_DESC" = "Swipe up or down on the left/right edges of the video screen to adjust brightness, volume, or playback speed.";
+"GESTURES_DESC" = "Swipe up or down on the left/right edges of the video screen to adjust brightness or playback speed.";
 "GESTURE_AREA" = "Gesture activation area";
 "GESTURE_AREA_DESC" = "Adjust the area on the edges where gestures are active. (Setting to 50% splits the screen in half with no dead zone in the middle.)";
 "LEFT_SIDE_GESTURE" = "Left side swipe gesture";
@@ -267,7 +267,7 @@
 "GESTURE_SPEED" = "Playback speed";
 "GESTURE_NONE" = "None";
 "GESTURE_HUD" = "Show gesture HUD";
-"GESTURE_HUD_DESC" = "Displays the current percentage (%) on the screen when adjusting brightness, volume, or playback speed.";
+"GESTURE_HUD_DESC" = "Displays the current percentage (%) on the screen when adjusting brightness or playback speed.";
 "GESTURE_HUD_SIZE" = "Gesture HUD size";
 "GESTURE_HUD_SIZE_DESC" = "Adjust the text and icon size of the gesture HUD.";
 "SMALL" = "Small (-1)";

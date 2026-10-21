@@ -721,6 +721,13 @@ static CGFloat YouModSpeedForHoldIndex(NSInteger index) {
 }
 %end
 
+// Volume (legacy action 2) is no longer supported. Keep speed at 3 for saved settings.
+static int YouModVerticalGestureAction(NSString *key, int defaultAction) {
+    NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+    int action = [defaults objectForKey:key] ? (int)[defaults integerForKey:key] : defaultAction;
+    return (action == 1 || action == 3) ? action : 0;
+}
+
 static YTMainAppVideoPlayerOverlayView *getMainVideoOverlay(YTPlayerViewController *pvc) {
     YTMainAppVideoPlayerOverlayViewController *ovcon = [pvc activeVideoPlayerOverlay];
     return [ovcon videoPlayerOverlayView];
@@ -805,8 +812,8 @@ static CGFloat remainingOverlayWidth(YTPlayerViewController *pvc, CGFloat fullWi
             else if (areaSetting == 7) areaPercent = 0.45;
             else if (areaSetting == 8) areaPercent = 0.50;
 
-            int leftAction = [[NSUserDefaults standardUserDefaults] objectForKey:LeftSideGesture] ? INTFORVAL(LeftSideGesture) : 1;
-            int rightAction = [[NSUserDefaults standardUserDefaults] objectForKey:RightSideGesture] ? INTFORVAL(RightSideGesture) : 2;
+            int leftAction = YouModVerticalGestureAction(LeftSideGesture, 1);
+            int rightAction = YouModVerticalGestureAction(RightSideGesture, 0);
 
             if (startLocation.x > activeWidth * areaPercent && startLocation.x < activeWidth * (1.0 - areaPercent)) return NO;
             if (startLocation.x <= activeWidth * areaPercent && leftAction == 0) return NO;
@@ -829,29 +836,14 @@ static CGFloat remainingOverlayWidth(YTPlayerViewController *pvc, CGFloat fullWi
 
 %new
 - (void)YouModHandlePanGesture:(UIPanGestureRecognizer *)panGestureRecognizer {
-    // 0 = None, 1 = Vertical (Bright/Vol/Speed), 2 = Horizontal (Scrub)
+    // 0 = None, 1 = Vertical (Brightness/Speed), 2 = Horizontal (Scrub)
     static int currentPanMode = 0; 
     
-    static float initialVolume;
     static float initialBrightness;
     static float initialSpeed;
     static int controlType = 0;
     static CGFloat deadzoneStartingTranslation;
     static CGFloat sensitivityFactor = 1.0;
-
-    static MPVolumeView *volumeView;
-    static UISlider *volumeViewSlider;
-
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        volumeView = [[MPVolumeView alloc] initWithFrame:CGRectZero];
-        for (UIView *view in volumeView.subviews) {
-            if ([view isKindOfClass:[UISlider class]]) {
-                volumeViewSlider = (UISlider *)view;
-                break;
-            }
-        }
-    });
 
     YTMainAppVideoPlayerOverlayViewController *ovcon = [self activeVideoPlayerOverlay];
 
@@ -898,8 +890,8 @@ static CGFloat remainingOverlayWidth(YTPlayerViewController *pvc, CGFloat fullWi
             else if (areaSetting == 7) areaPercent = 0.45;
             else if (areaSetting == 8) areaPercent = 0.50;
 
-            int leftAction = [[NSUserDefaults standardUserDefaults] objectForKey:LeftSideGesture] ? INTFORVAL(LeftSideGesture) : 1;
-            int rightAction = [[NSUserDefaults standardUserDefaults] objectForKey:RightSideGesture] ? INTFORVAL(RightSideGesture) : 2;
+            int leftAction = YouModVerticalGestureAction(LeftSideGesture, 1);
+            int rightAction = YouModVerticalGestureAction(RightSideGesture, 0);
 
             if (startLocation.x <= activeWidth * areaPercent) {
                 controlType = leftAction; 
@@ -912,7 +904,6 @@ static CGFloat remainingOverlayWidth(YTPlayerViewController *pvc, CGFloat fullWi
             deadzoneStartingTranslation = [panGestureRecognizer translationInView:self.view].y;
             
             if (controlType == 1) initialBrightness = [UIScreen mainScreen].brightness;
-            else if (controlType == 2) initialVolume = [[AVAudioSession sharedInstance] outputVolume];
             else if (controlType == 3) initialSpeed = [ovcon currentPlaybackRate];
 
             if (IS_ENABLED(GestureHUD) && controlType != 0) {
@@ -964,25 +955,6 @@ static CGFloat remainingOverlayWidth(YTPlayerViewController *pvc, CGFloat fullWi
                 }
                 
                 percentString = [NSString stringWithFormat:@" %d%%", (int)(newBrightness * 100)];
-            } else if (controlType == 2) {
-                float newVolume = fmaxf(fminf(initialVolume + delta, 1.0), 0.0);
-                dispatch_async(dispatch_get_main_queue(), ^{
-                    volumeViewSlider.value = newVolume;
-                });
-                
-                if (newVolume == 0.0f) {
-                    symbolName = @"speaker.slash.fill";
-                } else if (newVolume <= 0.25f) {
-                    symbolName = @"speaker.fill";
-                } else if (newVolume <= 0.50f) {
-                    symbolName = @"speaker.wave.1.fill";
-                } else if (newVolume <= 0.75f) {
-                    symbolName = @"speaker.wave.2.fill";
-                } else {
-                    symbolName = @"speaker.wave.3.fill";
-                }
-                
-                percentString = [NSString stringWithFormat:@" %d%%", (int)(newVolume * 100)];
             } else if (controlType == 3) {
                 float speedSensitivity = 8.0; 
                 float speedDelta = (-adjustedTranslation / self.view.bounds.size.height) * speedSensitivity;
